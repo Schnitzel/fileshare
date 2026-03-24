@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  linx-server:
+    image: andreimarcu/linx-server:latest
+    container_name: fileshare-linx
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./files:/data/files
+      - ./meta:/data/meta
+    command: 
+      - -bind=0.0.0.0:8080
+      - -filespath=/data/files/
+      - -metapath=/data/meta/
+      - -sitename=fileshare
+      - -allowhotlink=true
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s

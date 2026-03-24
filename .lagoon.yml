@@ -1,0 +1,34 @@
+apiVersion: lagoon.sh/v1
+kind: LagoonymlFile
+metadata:
+  name: fileshare
+
+environments:
+  dev:
+    alias: dev
+    type: development
+    
+  production:
+    alias: production
+    type: production
+
+services:
+  linx:
+    image: andreimarcu/linx-server
+    ports:
+      - "8080:8080"
+    volumes:
+      - name: files
+        path: /data/files
+        size: 10Gi
+      - name: meta
+        path: /data/meta
+        size: 1Gi
+
+routes:
+  - domain: fileshare.dev.example.com
+    service: linx
+    environment: dev
+  - domain: fileshare.example.com
+    service: linx
+    environment: production
